@@ -9,25 +9,33 @@ export default function PharmacyHome() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/me");
+        console.log("[PharmacyHome] Fetching /api/me");
+        const res = await fetch("/api/me", { credentials: "include" });
         if (!res.ok) {
           const j = await res.json().catch(() => ({}));
+          console.error("[PharmacyHome] Error from /api/me:", j.error);
           setErr(j.error || "Failed to load user");
           return;
         }
         const j = await res.json();
+        console.log("[PharmacyHome] /api/me response:", j);
         setMe(j);
       } catch (e) {
+        console.error("[PharmacyHome] Fetch error:", e);
         setErr(String(e));
       }
     })();
   }, []);
 
   const onLogout = async () => {
-    await fetch("/api/logout", { method: "POST" });
-    // ✅ หลัง logout ให้ไปหน้า admin
-    const adminBase = process.env.NEXT_PUBLIC_ADMIN_BASE_URL || "http://localhost:3000";
-    location.href = adminBase + "/";
+    try {
+      console.log("[PharmacyHome] Logging out");
+      await fetch("/api/logout", { method: "POST", credentials: "include" });
+      const adminBase = process.env.NEXT_PUBLIC_ADMIN_BASE_URL || "http://localhost:3000";
+      location.href = adminBase + "/";
+    } catch (e) {
+      console.error("[PharmacyHome] Logout error:", e);
+    }
   };
 
   return (
@@ -47,8 +55,14 @@ export default function PharmacyHome() {
           <div className="space-y-2 text-gray-700">
             <div><span className="font-medium">User ID:</span> {me.userId}</div>
             <div><span className="font-medium">Department:</span> {me.dept}</div>
-            <div><span className="font-medium">Name (from admin):</span> {me.data?.name || "-"}</div>
-            <div><span className="font-medium">Roles:</span> {(me.data?.roles || []).join(", ") || "-"}</div>
+            <div>
+              <span className="font-medium">Name:</span>{" "}
+              {`${me.data?.firstName || ""} ${me.data?.lastName || ""}`.trim() || "-"}
+            </div>
+            <div><span className="font-medium">Role:</span> {me.data?.role || "-"}</div>
+            <div><span className="font-medium">Email:</span> {me.data?.email || "-"}</div>
+            <div><span className="font-medium">Phone:</span> {me.data?.phone || "-"}</div>
+            <div><span className="font-medium">Address:</span> {me.data?.address || "-"}</div>
             <div className="text-sm text-gray-500">
               Session expires at: {new Date(me.expiresAt).toLocaleString()}
             </div>

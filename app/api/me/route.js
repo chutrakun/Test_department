@@ -30,12 +30,19 @@ export async function GET() {
     const userId = parseInt(s.user_id.split('-').pop(), 10);
     console.log("[ME] parsed userId =", userId);
 
-    return NextResponse.json({
+    // ส่งข้อมูลที่สัมพันธ์กับฝั่ง Admin (จาก data ซึ่งเป็น user_snapshot)
+    const response = NextResponse.json({
       userId,
       dept: s.dept_code,
       data: s.data || {},
       expiresAt: s.expires_at,
     });
+
+    // เพิ่ม CORS เพื่อให้แน่ใจว่าสามารถเรียกข้ามโดเมนได้
+    response.headers.set("Access-Control-Allow-Origin", process.env.ADMIN_BASE_URL || "http://localhost:3000");
+    response.headers.set("Access-Control-Allow-Credentials", "true");
+
+    return response;
   } catch (e) {
     console.error("[ME] error:", e);
     return NextResponse.json({ error: "Internal error", detail: String(e) }, { status: 500 });

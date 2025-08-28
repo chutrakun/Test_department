@@ -12,6 +12,12 @@ const SCHEMA = process.env.DB_SCHEMA || "Admin";
 
 async function consumeTokenAndSetSession(token) {
   try {
+    // ตรวจสอบ SSO_JWT_SECRET
+    if (!SSO_JWT_SECRET) {
+      console.error("[SSO/CONSUME] error: SSO_JWT_SECRET is not defined");
+      return NextResponse.json({ error: "Server configuration error: Missing SSO_JWT_SECRET" }, { status: 500 });
+    }
+
     // 1) Verify JWT
     console.log("[SSO/CONSUME] verifying token");
     const payload = jwt.verify(token, SSO_JWT_SECRET, { issuer: "admin-app" });
@@ -99,7 +105,10 @@ async function consumeTokenAndSetSession(token) {
     return response;
   } catch (e) {
     console.error("[SSO/CONSUME] error:", e);
-    return NextResponse.json({ error: "Consume failed", detail: String(e) }, { status: 400 });
+    const response = NextResponse.json({ error: "Consume failed", detail: String(e) }, { status: 400 });
+    response.headers.set("Access-Control-Allow-Origin", process.env.ADMIN_BASE_URL || "http://localhost:3000");
+    response.headers.set("Access-Control-Allow-Credentials", "true");
+    return response;
   }
 }
 
@@ -111,7 +120,10 @@ export async function POST(req) {
     return await consumeTokenAndSetSession(token);
   } catch (e) {
     console.error("[SSO/CONSUME] error:", e);
-    return NextResponse.json({ error: "Consume failed", detail: String(e) }, { status: 400 });
+    const response = NextResponse.json({ error: "Consume failed", detail: String(e) }, { status: 400 });
+    response.headers.set("Access-Control-Allow-Origin", process.env.ADMIN_BASE_URL || "http://localhost:3000");
+    response.headers.set("Access-Control-Allow-Credentials", "true");
+    return response;
   }
 }
 
@@ -122,7 +134,10 @@ export async function GET(req) {
     console.log("[SSO/CONSUME] GET request with token =", token ? "present" : "missing");
     if (!token) {
       console.log("[SSO/CONSUME] redirecting to /?err=missing_token");
-      return NextResponse.redirect(new URL("/?err=missing_token", url.origin));
+      const response = NextResponse.redirect(new URL("/?err=missing_token", url.origin));
+      response.headers.set("Access-Control-Allow-Origin", process.env.ADMIN_BASE_URL || "http://localhost:3000");
+      response.headers.set("Access-Control-Allow-Credentials", "true");
+      return response;
     }
 
     const res = await consumeTokenAndSetSession(token);
