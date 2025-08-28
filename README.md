@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# ชี้ไปที่ DB เดียวกับฝั่งแอดมิน
 
-## Getting Started
 
-First, run the development server:
+# ใช้คีย์เดียวกับฝั่งแอดมินในการ sign/verify JWT
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+# ตั้ง TTL เซสชันฝั่งแผนก (นาที)
+DEPT_SESSION_TTL_MIN=480
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+# สำหรับ whitelist origin (ถ้าจะใช้ CORS เพิ่ม)
+ADMIN_BASE_URL=http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# ชื่อแผนก (จะฝังใน session)
+DEPT_CODE=PHARM
+DEPT_NAME=Pharmacy
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# PGUSER=postgres
+# PGHOST=localhost
+# PGDATABASE=Admin_Project
+# PGPASSWORD=admin
+# PGPORT=5432
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+JWT_SECRET=65
 
-## Deploy on Vercel
+BACKUP_DIR=./Data_backup
+BACKUP_RETENTION_DAYS=7
+PG_DUMP=pg_dump
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# AGADMIN_BASE_URL=https://agadmin.your-domain.com
+# AGADMIN_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxx
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# ได้มาจากหน้า Project ของ Neon (ควรจะมี sslmode=require มาให้แล้ว)
+DATABASE_URL=postgresql://neondb_owner:npg_t3qyEwMk0hlQ@ep-winter-base-a11hmhs5-pooler.ap-southeast-1.aws.neon.tech/Admin_Project_neon?sslmode=require&channel_binding=require
+PGSCHEMA=Admin
+# ปล่อยว่างไว้ได้ ถ้า connection string มี sslmode=require อยู่แล้ว
+# PGSSLMODE=require
+
+
+
+# ใช้คีย์ชุดเดียวกันสำหรับลงลายเซ็น JWT
+SSO_JWT_SECRET=super-long-random-string
+# อายุ token (ฝั่งแอดมินตอนออกตั๋ว)
+SSO_TOKEN_TTL_SECONDS=90
+
+
+# ต้นทาง/ปลายทาง (กัน open redirect)
+ADMIN_BASE_URL=https://localhost:3000
+DEPT_OPD_BASE_URL=https://opd.example.com
+# อนุญาต origin สำหรับ CORS
+ALLOWED_ORIGINS=https://admin.example.com,https://opd.example.com
+
